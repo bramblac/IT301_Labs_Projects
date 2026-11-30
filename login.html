@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+</head>
+<body>
+    <form>
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required>
+        <br><br>
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+        <br><br>
+        <button type="button" id="log">Login</button>
+    </form>
+    <p id="message"></p>
+
+<!-- Connects to Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<!-- Accesses the database -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<!-- Handles user login -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script>
+    // Firebase configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyAc3majj4TpkSzErUurTThyaOlUiPq_G-Q",
+        authDomain: "ashtondatabase-58861.firebaseapp.com",
+        projectId: "ashtondatabase-58861",
+        storageBucket: "ashtondatabase-58861.firebasestorage.app",
+        messagingSenderId: "231129525499",
+        appId: "1:231129525499:web:ff19a32722c1032a4d545e",
+        measurementId: "G-5DFHKRBN19"
+    };
+
+    // Connect to Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    // Connect to Firestore
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    //read inputs
+    // Get HTML elements
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const log = document.getElementById('log');
+    const message = document.getElementById('message');
+
+    // Add event listener to the login button
+    log.addEventListener('click', async ()=>{
+        try {
+            console.log('Hi');
+            const cred = await auth.signInWithEmailAndPassword(
+            emailInput.value.trim(), passwordInput.value);
+            const uid = cred.user.uid;
+            const userDoc = await db.collection("users").doc(uid).get();
+            const role = userDoc.data().role;
+            if (role === "faculty") {
+            window.location.href = "Lab17.html";
+            } else if (role === "student") {
+            window.location.href = "student.html";
+            } else {
+            message.textContent = "Unknown user role.";
+            }
+            console.log(cred.user.uid);
+            } catch (error) {
+            message.textContent = "Login failed. Check your details.";
+            }
+        
+    });
+    
+        
+</script>
+</body>
+</html>
